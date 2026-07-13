@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网址导航</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  /* 头部 */
+  .header { text-align: center; margin-bottom: 48px; }
+  .header h1 {
+    font-size: 2.5rem; font-weight: 700;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .header p { color: #94a3b8; font-size: 1rem; }
+
+  /* 搜索框 */
+  .search-wrapper { margin-bottom: 48px; }
+  .search-box {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 14px 20px;
+    transition: all 0.25s;
+  }
+  .search-box:focus-within {
+    border-color: #60a5fa; background: rgba(255,255,255,0.1);
+    box-shadow: 0 0 0 3px rgba(96,165,250,0.15);
+  }
+  .search-icon {
+    width: 20px; height: 20px; color: #64748b; flex-shrink: 0;
+  }
+  .search-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 1rem; color: #e2e8f0;
+  }
+  .search-input::placeholder { color: #475569; }
+  .search-engine {
+    display: flex; gap: 6px; margin-top: 12px; justify-content: center;
+  }
+  .search-engine button {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: #94a3b8; padding: 6px 14px; border-radius: 20px;
+    font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+  }
+  .search-engine button:hover, .search-engine button.active {
+    background: rgba(96,165,250,0.15); border-color: #60a5fa; color: #60a5fa;
+  }
+
+  /* 分类 */
+  .category { margin-bottom: 40px; }
+  .category-title {
+    font-size: 1.1rem; font-weight: 600; color: #60a5fa;
+    margin-bottom: 16px; padding-left: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .category-title::before {
+    content: ''; width: 4px; height: 18px;
+    background: #60a5fa; border-radius: 2px;
+  }
+  .link-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .link-card {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 12px 16px;
+    text-decoration: none; color: #cbd5e1;
+    transition: all 0.2s;
+  }
+  .link-card:hover {
+    background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    color: #f1f5f9;
+  }
+  .link-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 700; flex-shrink: 0;
+    color: #fff;
+  }
+  .link-name { font-size: 0.95rem; }
+  .link-tag {
+    font-size: 0.7rem; color: #64748b; margin-left: auto;
+  }
+
+  /* 图标配色 */
+  .icon-blue   { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+  .icon-purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+  .icon-pink   { background: linear-gradient(135deg, #ec4899, #db2777); }
+  .icon-green  { background: linear-gradient(135deg, #10b981, #059669); }
+  .icon-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+  .icon-cyan   { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+  .icon-red    { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  .icon-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+
+  /* 页脚 */
+  .footer {
+    text-align: center; margin-top: 60px; padding: 24px 0;
+    color: #475569; font-size: 0.85rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  @media (max-width: 640px) {
+    .header h1 { font-size: 1.8rem; }
+    .link-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .container { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 头部 -->
+  <div class="header">
+    <h1>网址导航</h1>
+    <p>常用网站 · 一站直达</p>
+  </div>
+
+  <!-- 搜索框 -->
+  <div class="search-wrapper">
+    <div class="search-box">
+      <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input class="search-input" id="searchInput" type="text" placeholder="输入关键词搜索或直接输入网址回车打开…" autocomplete="off">
+    </div>
+    <div class="search-engine">
+      <button class="active" data-engine="https://www.google.com/search?q=">Google</button>
+      <button data-engine="https://www.baidu.com/s?wd=">百度</button>
+      <button data-engine="https://www.bing.com/search?q=">Bing</button>
+    </div>
+  </div>
+
+  <!-- 常用工具 -->
+  <div class="category">
+    <div class="category-title">常用工具</div>
+    <div class="link-grid">
+      <a class="link-card" href="https://mail.google.com" target="_blank">
+        <div class="link-icon icon-red">G</div>
+        <span class="link-name">Gmail</span>
+      </a>
+      <a class="link-card" href="https://translate.google.com" target="_blank">
+        <div class="link-icon icon-blue">译</div>
+        <span class="link-name">Google 翻译</span>
+      </a>
+      <a class="link-card" href="https://www.deepl.com/translator" target="_blank">
+        <div class="link-icon icon-indigo">D</div>
+        <span class="link-name">DeepL</span>
+      </a>
+      <a class="link-card" href="https://trello.com" target="_blank">
+        <div class="link-icon icon-blue">T</div>
+        <span class="link-name">Trello</span>
+      </a>
+      <a class="link-card" href="https://www.notion.so" target="_blank">
+        <div class="link-icon icon-purple">N</div>
+        <span class="link-name">Notion</span>
+      </a>
+      <a class="link-card" href="https://excalidraw.com" target="_blank">
+        <div class="link-icon icon-green">E</div>
+        <span class="link-name">Excalidraw</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 社交媒体 -->
+  <div class="category">
+    <div class="category-title">社交媒体</div>
+    <div class="link-grid">
+      <a class="link-card" href="https://x.com" target="_blank">
+        <div class="link-icon icon-blue">X</div>
+        <span class="link-name">X / Twitter</span>
+      </a>
+      <a class="link-card" href="https://www.instagram.com" target="_blank">
+        <div class="link-icon icon-pink">IG</div>
+        <span class="link-name">Instagram</span>
+      </a>
+      <a class="link-card" href="https://www.reddit.com" target="_blank">
+        <div class="link-icon icon-orange">R</div>
+        <span class="link-name">Reddit</span>
+      </a>
+      <a class="link-card" href="https://discord.com" target="_blank">
+        <div class="link-icon icon-indigo">D</div>
+        <span class="link-name">Discord</span>
+      </a>
+      <a class="link-card" href="https://web.telegram.org" target="_blank">
+        <div class="link-icon icon-cyan">TG</div>
+        <span class="link-name">Telegram</span>
+      </a>
+      <a class="link-card" href="https://www.youtube.com" target="_blank">
+        <div class="link-icon icon-red">YT</div>
+        <span class="link-name">YouTube</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 开发者资源 -->
+  <div class="category">
+    <div class="category-title">开发者资源</div>
+    <div class="link-grid">
+      <a class="link-card" href="https://github.com" target="_blank">
+        <div class="link-icon icon-purple">GH</div>
+        <span class="link-name">GitHub</span>
+      </a>
+      <a class="link-card" href="https://gitlab.com" target="_blank">
+        <div class="link-icon icon-orange">GL</div>
+        <span class="link-name">GitLab</span>
+      </a>
+      <a class="link-card" href="https://stackoverflow.com" target="_blank">
+        <div class="link-icon icon-orange">SO</div>
+        <span class="link-name">Stack Overflow</span>
+      </a>
+      <a class="link-card" href="https://www.npmjs.com" target="_blank">
+        <div class="link-icon icon-red">N</div>
+        <span class="link-name">npm</span>
+      </a>
+      <a class="link-card" href="https://codepen.io" target="_blank">
+        <div class="link-icon icon-blue">CP</div>
+        <span class="link-name">CodePen</span>
+      </a>
+      <a class="link-card" href="https://dash.cloudflare.com" target="_blank">
+        <div class="link-icon icon-orange">CF</div>
+        <span class="link-name">Cloudflare</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- AI 工具 -->
+  <div class="category">
+    <div class="category-title">AI 工具</div>
+    <div class="link-grid">
+      <a class="link-card" href="https://chat.openai.com" target="_blank">
+        <div class="link-icon icon-green">AI</div>
+        <span class="link-name">ChatGPT</span>
+      </a>
+      <a class="link-card" href="https://claude.ai" target="_blank">
+        <div class="link-icon icon-orange">C</div>
+        <span class="link-name">Claude</span>
+      </a>
+      <a class="link-card" href="https://gemini.google.com" target="_blank">
+        <div class="link-icon icon-blue">G</div>
+        <span class="link-name">Gemini</span>
+      </a>
+      <a class="link-card" href="https://www.perplexity.ai" target="_blank">
+        <div class="link-icon icon-purple">P</div>
+        <span class="link-name">Perplexity</span>
+      </a>
+      <a class="link-card" href="https://huggingface.co" target="_blank">
+        <div class="link-icon icon-orange">HF</div>
+        <span class="link-name">HuggingFace</span>
+      </a>
+      <a class="link-card" href="https://replicate.com" target="_blank">
+        <div class="link-icon icon-indigo">R</div>
+        <span class="link-name">Replicate</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <div class="footer">
+    使用 Cloudflare Pages 托管 · 完全免费
+  </div>
+</div>
+
+<script>
+  // 搜索引擎切换
+  let currentEngine = 'https://www.google.com/search?q=';
+  document.querySelectorAll('.search-engine button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.search-engine button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentEngine = btn.dataset.engine;
+    });
+  });
+
+  // 搜索 / URL 直达
+  const input = document.getElementById('searchInput');
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const val = input.value.trim();
+    if (!val) return;
+    // 判定是否为网址
+    const urlPattern = /^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-\.~:/?#\[\]@!$&'()*+,;=]*)?$/i;
+    if (urlPattern.test(val)) {
+      window.open(val.startsWith('http') ? val : 'https://' + val, '_blank');
+    } else {
+      window.open(currentEngine + encodeURIComponent(val), '_blank');
+    }
+  });
+</script>
+</body>
+</html>
